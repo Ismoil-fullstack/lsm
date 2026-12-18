@@ -1,31 +1,38 @@
 import express from "express";
+import { configDotenv } from "dotenv";
 
-const PORT = 3000;
+configDotenv();
 const app = express();
+const PORT = process.env.PORT || 3000;
 
 function calculateGcd(a, b) {
-    while (b !== 0) {
+    while (b !== 0n) {
         [a, b] = [b, a % b];
     }
     return a;
 }
 
-function calculateLsm(x, y) {
-    return (x * y) / calculateGcd(x, y);
+function calculateLcm(x, y) {
+    return (x / calculateGcd(x, y)) * y;
 }
 
 app.get("/app/app100apple_gmail_com", (req, res) => {
     const { x, y } = req.query;
-    const a = Number(x);
-    const b = Number(y);
-
-    if (x === undefined || y === undefined || !Number.isSafeInteger(a) || !Number.isSafeInteger(b) || a <= 0 || b <= 0) {
+    if (
+        typeof x !== "string" ||
+        typeof y !== "string" ||
+        !/^[1-9]\d*$/.test(x) ||
+        !/^[1-9]\d*$/.test(y)
+    ) {
         return res.type("text/plain").send("NaN");
     }
 
-    const result = calculateLsm(a, b);
-
-    return res.type("text/plain").send(result);
+    const a = BigInt(x);
+    const b = BigInt(y);
+    const result = calculateLcm(a, b);
+    return res.type("text/plain").send(result.toString());
 });
 
-app.listen(PORT, () => console.log(`Server is running on ${PORT} port`));
+app.listen(PORT, "0.0.0.0", () => {
+    console.log(`Server running on port ${PORT}`);
+});
